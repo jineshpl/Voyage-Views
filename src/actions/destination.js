@@ -1,25 +1,16 @@
-// environment configutations
-import ENV from './../config.js'
-const API_HOST = ENV.api_host
+import ENV from './../config.js';
 
-// function to send GET request to the web server
+const API_HOST = ENV.api_host;
 
-export const getDestinations = (destinationList) => {
+/** All destinations, each with its sightseeing spots. */
+export const fetchDestinations = async () => {
+    const res = await fetch(`${API_HOST}/destination`);
+    if (!res.ok) throw new Error('Could not load destinations');
+    return res.json();
+};
 
-    const url = `${API_HOST}/destination`
-
-    // call fetch on URL
-    fetch(url).then(res =>{
-        if(res.status === 200){
-            // return promise that resolves with JSON body
-            return res.json();
-        } else {
-            alert("Could not get posts")
-        }
-    }).then(json =>{
-        // resolves promise with JSON body
-        destinationList.setState({destinationList: json.map(({ location }) => location)});
-    }).catch(error => {
-        console.log(error)
-    })
-}
+// Older class components call this with themselves to set destinationList.
+export const getDestinations = (component) =>
+    fetchDestinations()
+        .then((list) => component.setState({ destinationList: list.map(({ location }) => location) }))
+        .catch((error) => console.log(error));

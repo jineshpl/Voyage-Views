@@ -1,83 +1,42 @@
-// environment configutations
-import ENV from './../config.js'
-const API_HOST = ENV.api_host
+import ENV from './../config.js';
 
-// function to send GET request to the web server
+const API_HOST = ENV.api_host;
+const json = (body) => ({
+    body: JSON.stringify(body),
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+});
 
-export const getPosts = (postsList) => {
+/**
+ * Fetch posts. `filters` may hold destination (array), rating (array),
+ * q (text) and sort ('recent' | 'top' | 'rating').
+ */
+export const fetchPosts = async (filters = {}) => {
+    const params = new URLSearchParams();
+    if (filters.destination && filters.destination.length) params.set('destination', filters.destination.join(','));
+    if (filters.rating && filters.rating.length) params.set('rating', filters.rating.join(','));
+    if (filters.q) params.set('q', filters.q);
+    if (filters.sort) params.set('sort', filters.sort);
+    if (filters.username) params.set('username', filters.username);
+    const res = await fetch(`${API_HOST}/posts?${params}`);
+    if (!res.ok) throw new Error('Could not load posts');
+    return res.json();
+};
 
-    const url = `${API_HOST}/posts`
+/** Add a comment as the signed-in user. Resolves to the saved comment. */
+export const addComment = async (postId, content) => {
+    const res = await fetch(`${API_HOST}/posts/${postId}`, { method: 'POST', ...json({ content }) });
+    if (!res.ok) throw Object.assign(new Error('Could not add comment'), { status: res.status });
+    return (await res.json()).comment;
+};
 
-    // call fetch on URL
-    fetch(url).then(res =>{
-        if(res.status === 200){
-            // return promise that resolves with JSON body
-            return res.json();
-        } else {
-            alert("Could not get posts")
-        }
-    }).then(json =>{
-        // resolves promise with JSON body
-        // console.log(json) // json.posts is undefined
-        postsList.setState({postsList: json});
-    }).catch(error => {
-        console.log(error)
-    })
-}
+/** Like (liked=true) or unlike. Resolves to {likes, likedByMe}. */
+export const setLiked = async (postId, liked) => {
+    const res = await fetch(`${API_HOST}/posts/${postId}/like`, { method: 'PUT', ...json({ liked }) });
+    if (!res.ok) throw Object.assign(new Error('Could not update like'), { status: res.status });
+    return res.json();
+};
 
-export const addComment = (formComp) => {
-    // url for request, need to add post id
-    const id = formComp.state.id
-    const url = `${API_HOST}/posts/${id}`
-
-
-    // data we are going to send in our request
-    const comment = {username: formComp.props.username, content: formComp.state.comment}
-
-
-    // create request constructor with parameters
-    const request = new Request(url, {
-        method: "post",
-        body: JSON.stringify(comment),
-        headers: {
-            Accept: "application/json, text/plain, */*",
-            "Content-Type": "application/json"
-        }
-    });
-        // Send the request with fetch()
-        fetch(request)
-        .then(function (res) {
-            if (res.status === 200) {
-                // comment was added 
-            } else {
-                // server couldn't add the comment, tell the user.
-            }
-        })
-        .catch(error => {
-            console.log(error);
-        });
-}
-
-export const addLike = (formComp) => {
-    const id = formComp.state.id
-    const url = `${API_HOST}/posts/${id}`
-    const likes = formComp.state.likes
-
-    const request = new Request(url, {
-        method: "patch",
-        body: JSON.stringify(likes),
-        headers: {
-            Accept: "application/json, text/plain, */*",
-            "Content-Type": "application/json"
-        }
-    })
-
-    fetch(request).then(function(res){
-        if (res.status === 200){
-            // like was added
-        }
-        else {
-            alert("Post wasn't liked")
-        }
-    })
-}
+export const deletePost = async (postId) => {
+    const res = await fetch(`${API_HOST}/posts/${postId}`, { method: 'DELETE' });
+    if (!res.ok) throw new Error('Could not delete post');
+};

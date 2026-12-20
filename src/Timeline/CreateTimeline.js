@@ -1,82 +1,56 @@
 import React from 'react';
-import "./styles.css";
+import './styles.css';
 import Post from '../CreatePost/Post';
-import { getPosts } from '../actions/post';
+import { fetchPosts } from '../actions/post';
 
+/** The grid of posts, fetched from the API whenever the filters change. */
+class CreateTimeline extends React.Component {
+    state = { posts: null, error: '' };
 
-class CreateTimeline extends React.Component{
-    
-    state = {
-        postsList: [] // all posts being displayed
-    }
-    componentDidMount(){
-        getPosts(this)
+    componentDidMount() {
+        this.load();
     }
 
-    render(){
-        if (!this.state.postsList) return '';
-        const destination = this.props.destination
-        const rating = this.props.rating
+    componentDidUpdate(prev) {
+        const keys = ['destination', 'rating', 'q', 'sort'];
+        if (keys.some((k) => JSON.stringify(prev[k]) !== JSON.stringify(this.props[k]))) {
+            clearTimeout(this.timer);
+            // Debounce typing in the search box.
+            this.timer = setTimeout(() => this.load(), prev.q !== this.props.q ? 250 : 0);
+        }
+    }
 
-        if(destination.length === 0 && rating.length === 0){
-            return this.state.postsList.map((p)=>
-            <div key={'post-col-' + p._id} className="col-md-4 col-sm-6">
+    componentWillUnmount() {
+        clearTimeout(this.timer);
+        this.unmounted = true;
+    }
+
+    async load() {
+        const { destination, rating, q, sort } = this.props;
+        const request = (this.request || 0) + 1;
+        this.request = request;
+        try {
+            const posts = await fetchPosts({ destination, rating, q, sort });
+            if (!this.unmounted && request === this.request) this.setState({ posts, error: '' });
+        } catch (e) {
+            if (!this.unmounted) this.setState({ error: 'Could not load posts. Is the server running?' });
+        }
+    }
+
+    removePost = (id) => this.setState((s) => ({ posts: s.posts.filter((p) => p._id !== id) }));
+
+    render() {
+        if (this.state.error) return <div className="noDest">{this.state.error}</div>;
+        if (!this.state.posts) return <div className="noDest">Loading…</div>;
+        if (this.state.posts.length === 0) return <div className="noDest">There are no posts for your current selection.</div>;
+        return this.state.posts.map((p) => (
+            <div key={p._id} className="col-md-4 col-sm-6">
                 <div className="post">
-                    <Post key={p._id} post={p} username = {this.props.username}/>
+                    <Post post={p} username={this.props.username} onDeleted={this.removePost} />
                 </div>
             </div>
-            )
-             
-        } else if(destination.length === 0){
-            const ratedPosts = this.state.postsList.filter((post)=>{
-                return rating.includes(post.rating)
-            })
-            if(ratedPosts.length===0){
-                return <div className = "noDest">There are no destinations for your current selection</div>
-            } else {
-                return ratedPosts.map((p)=>
-                <div key={'post-col-' + p._id} className="col-md-4 col-sm-6">
-                    <div className="post">
-                        <Post key={p._id} post={p} username = {this.props.username}/>
-                    </div>
-                </div>
-            )
-            }
-                
-        } else if(destination.length !== 0 && rating.length === 0 ){
-            const desPost = this.state.postsList.filter((p)=> {
-                return destination.includes(p.destination)
-            })
-            if(desPost.length === 0){
-                return <div className = "noDest">There are no destinations for your current selection</div>
-            } else {
-                return desPost.map((p)=>
-                <div key={'post-col-' + Math.random()} className="col-md-4 col-sm-6">
-                    <div className="post">
-                        <Post key={p._id} post={p} username = {this.props.username}/>
-                    </div>
-                </div>
-            )
-            }
-        } else{
-            const filtered = this.state.postsList.filter((p)=>{
-                return rating.includes(p.rating) && destination.includes(p.destination)
-            })
-            if(filtered.length === 0){
-                return <div className = "noDest">There are no destinations for your current selection</div>
-            } else {
-                return filtered.map((p)=>
-                <div key={'post-col-' + p._id} className="col-md-4 col-sm-6">
-                    <div className="post">
-                        <Post key={p._id} post={p} username = {this.props.username}/>
-                    </div>
-                </div>
-            )
-
-            }
-
-        }
+        ));
     }
 }
 
-export {CreateTimeline as default}
+export default CreateTimeline;

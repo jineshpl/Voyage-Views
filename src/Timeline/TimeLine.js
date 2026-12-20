@@ -16,6 +16,8 @@ class TimeLine extends React.Component {
             rating: [],
             destination: [],
             destinationList: [],
+            q: '',
+            sort: 'recent',
             user: this.props.user
         }; 
     }
@@ -51,6 +53,7 @@ class TimeLine extends React.Component {
     };
 
     randomClicked = () =>{
+        if (!this.state.destinationList.length) return;
         this.setState({
             destination: [this.state.destinationList[Math.floor(Math.random()*this.state.destinationList.length)]]
         });
@@ -59,7 +62,8 @@ class TimeLine extends React.Component {
     reset = () => {
         this.setState({
             destination: [],
-            rating: []
+            rating: [],
+            q: ''
         })
     }
 
@@ -67,16 +71,10 @@ class TimeLine extends React.Component {
     render(){
         // select box can be put in seperate component which grabs all destinations
 
-        let destinationBanner = {
-            id: 2,
-            destination: "Toronto",
-            rating: 3,
-            caption: "I did not expect the CN tower to be this big!",
-            location: "CN Tower",
-            img: "https://smartcdn.prod.postmedia.digital/nationalpost/wp-content/uploads/2021/01/CN-Tower-2.png",
-            user: "user",
-            likes: 13,
-            comments: []
+        const destinationBanner = {
+            destination: "Vancouver",
+            caption: "Share where you've been. Find where to go next.",
+            location: "Stanley Park",
         };
 
         return <div className="timeline">
@@ -84,7 +82,9 @@ class TimeLine extends React.Component {
 
             <HomeBanner destination={destinationBanner} />
             
-            <SearchSection destinationList={this.state.destinationList} destination={this.state.destination} rating={this.state.rating} handleChange={this.handleChange} randomClicked={this.randomClicked} />
+            <SearchSection destinationList={this.state.destinationList} destination={this.state.destination} rating={this.state.rating} handleChange={this.handleChange} randomClicked={this.randomClicked}
+                q={this.state.q} sort={this.state.sort} reset={this.reset}
+                onSearch={(q) => this.setState({ q })} onSort={(sort) => this.setState({ sort })} />
 
             <div className="posts-section">
                 <div className="container">
@@ -97,7 +97,7 @@ class TimeLine extends React.Component {
                     </div>
                     <div id="posts">
                         <div className="row">
-                            <CreateTimeline destination = {this.state.destination} rating = {this.state.rating} username={this.state.user ? this.state.user.username : ''}/>
+                            <CreateTimeline destination={this.state.destination} rating={this.state.rating} q={this.state.q} sort={this.state.sort} username={this.state.user ? this.state.user.username : ''}/>
                         </div>
                     </div>
                 </div>

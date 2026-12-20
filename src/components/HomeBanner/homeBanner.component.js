@@ -10,7 +10,7 @@ export const HomeBanner = ({destination}) => (
                         <h4>{destination.caption}</h4>
                         <h3>{destination.location}</h3>
                         <h1>{destination.destination}</h1>
-                        <a href="/" className="btn banner-btn">Learn More</a>
+                        <a href="/CreatePost" className="btn banner-btn">Share a trip</a>
                     </div>
                 </div>
                 <div className="col-md-6"></div>
