@@ -1,4 +1,5 @@
 import React from 'react';
+import { CameraFill, StarFill } from 'react-bootstrap-icons';
 //import '../stylesheet.css';
 import './SettingsPage.style.css';
 import NavBar from '../components/navBar/navBar.component';
@@ -46,6 +47,17 @@ class SettingsPage extends React.Component {
                 alert("Something went wrong, please try again.");
             });
 
+	}
+
+	requestVerification = () => {
+		axios.patch('/users/' + this.state.user._id, { verificationRequested: true })
+			.then(({ data }) => {
+				if (data.status === 0) {
+					ReactSession.set("user", data.user);
+					this.setState({ user: data.user });
+				}
+			})
+			.catch(() => alert("Couldn't send your request. Please try again."));
 	}
 
 	handlePasswordSubmit = (e) => {
@@ -118,7 +130,7 @@ class SettingsPage extends React.Component {
                                     <img alt="Profile" src="/images/profile.png" />
 									<input type="file" id="file" className="settings-profile-img-input" />
                                     <span className="settings-chage-profile-img-icon">
-                                        <i className="fas fa-camera text-light"></i>
+                                        <CameraFill className="text-light" />
                                     </span>
                                 </div>
                             </div>
@@ -127,9 +139,11 @@ class SettingsPage extends React.Component {
                                 <ul className="nav nav-list flex-column mb-5">
                                     <li className="nav-item verify-button">
 										{ this.state.user.verified ? (
-											<button className="btn settings-btn-verify">Verified! <i className="fas fa-star"></i></button>
+											<button className="btn settings-btn-verify">Verified! <StarFill /></button>
+										) : this.state.user.verificationRequested ? (
+											<button className="btn settings-btn-verify" disabled>Verification requested</button>
 										) : (
-											<button className="btn settings-btn-verify">Verify Me</button>
+											<button className="btn settings-btn-verify" onClick={this.requestVerification}>Verify Me</button>
 										) }
                                         
                                     </li>

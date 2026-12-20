@@ -1,4 +1,5 @@
 import React from 'react';
+import { ImageFill } from 'react-bootstrap-icons';
 //import '../stylesheet.css';
 import './authentication.styles.css';
 import {Redirect} from "react-router-dom";
@@ -65,7 +66,7 @@ class Register extends React.Component {
                             <img alt="Profile" src={this.state.profileImg}/>
                             <input className="profile-img-input" type="file" accept="image/*" onChange={this.selectImage}/>
                             <span className="profile-img-icon">
-                            <i className="fa fa-picture-o text-light"></i>
+                            <ImageFill className="text-light" />
                         </span>                     
                         </div> 
                         <div>

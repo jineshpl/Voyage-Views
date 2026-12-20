@@ -1,14 +1,6 @@
-const prod = {
-    env: 'production',
-    api_host: '' // an empty string to signify a relative path. can also put a deployment URL.
-};
+// API requests use relative paths: in development the CRA dev server
+// proxies them to the API (see "proxy" in package.json), and in production
+// Express serves the app and the API from the same origin.
+const config = { api_host: '' };
 
-const dev = {
-    env: 'development',
-    api_host: 'http://localhost:' + (process.env.PORT || 5000), // web server localhost port
-    use_frontend_test_user: false, // for testing a logged in frontend only, without any actual logging in, set to true (note that the test user will have to be turned on in the backend if you want to make authenticated requests).
-    user: "test@user.com"
-};
-
-// export the appropriate environment
-export default process.env.NODE_ENV === 'production' ? prod : dev;
+export default config;

@@ -1,36 +1,24 @@
-import ENV from './../config.js'
-const API_HOST = ENV.api_host
+import ENV from './../config.js';
 
-export const createPost = (form, formComp) => {
-    const url = `${API_HOST}/posts`;
+const API_HOST = ENV.api_host;
 
-    const imageData = new FormData(form);
+/** Upload a new post from a form holding image, destination, rating, etc. */
+export const createPost = async (form) => {
+    const data = new FormData(form);
+    if (data.get('sightseeingLocation') === '__suggest__') data.set('sightseeingLocation', '');
+    const res = await fetch(`${API_HOST}/posts`, { method: 'POST', body: data });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || "The post couldn't be added.");
+    return body;
+};
 
-    // const post = {
-    //     destination: formComp.state.destination,
-    //     rating: Number(formComp.state.rating),
-    //     caption: formComp.state.caption,
-    //     sightseeingLocation: formComp.state.sightseeingLocation,
-    //     username: formComp.state.user}
-
-    const request = new Request(url, {
-        method: "post",
-        body: imageData,
-        // headers: {
-        //     Accept: "application/json, text/plain, */*",
-        //     "Content-Type": "application/json"
-        // }
+/** Suggest a sightseeing spot for a destination (admins approve it). */
+export const suggestSpot = async (destinationId, sightseeing) => {
+    const res = await fetch(`${API_HOST}/destination/${destinationId}`, {
+        method: 'POST',
+        body: JSON.stringify({ sightseeing }),
+        headers: { 'Content-Type': 'application/json' },
     });
-
-    fetch(request).then(function(res){
-        if (res.status === 200){
-            // Post Added
-        }
-        else{
-            alert("Post couldn't be added")
-            // Error: Post couldn't be added. Tell user.
-        }
-    })
-}
-
-
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || 'Could not send suggestion.');
+    return res.status === 202 ? 'pending' : 'added';
+};

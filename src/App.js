@@ -23,6 +23,17 @@ class App extends React.Component {
     };
   }
 
+  // The server session is the source of truth: if it expired, sign out here too.
+  componentDidMount() {
+    fetch('/users/check-session')
+      .then((res) => (res.ok ? res.json() : { currentUser: null }))
+      .then(({ currentUser }) => {
+        ReactSession.set("user", currentUser || undefined);
+        this.setState({ user: currentUser || undefined });
+      })
+      .catch(() => {});
+  }
+
 
 
   render() {

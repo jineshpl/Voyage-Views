@@ -28,8 +28,8 @@
 	padding-bottom: 35px;
 }
 
-.banner-btn {
-    color: #fff;
+.banner-btn, .banner-btn:hover {
+    color: #fff !important;
     background: #5085A5;
     padding: 0px 30px;
     border: none;

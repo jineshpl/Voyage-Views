@@ -1,10 +1,11 @@
 import React from 'react';
+import { StarFill } from 'react-bootstrap-icons';
 import NavBar from '../components/navBar/navBar.component';
 import './styles.css';
 import profile from '../profile.png';
 import Post from '../CreatePost/Post';
 import {Footer} from '../components/footer/footer.component';
-import { getPosts } from '../actions/post';
+import { fetchPosts } from '../actions/post';
 
 class ProfilePage extends React.Component {
     render(){
@@ -20,7 +21,7 @@ class ProfilePage extends React.Component {
                                 <div className="row">
                                     <div className="col-sm-10 text-white">
                                         <h2 className="card-title name text-white">My name is: {this.props.user.firstName + " " + this.props.user.lastName}</h2>
-                                        <h6 className="text-white mt-5"> My username is: @{this.props.user.username} {this.props.user.verified ? <i className="fas fa-star"></i> : <small>(Getting Verified Soon)</small>}</h6>
+                                        <h6 className="text-white mt-5"> My username is: @{this.props.user.username} {this.props.user.verified ? <StarFill aria-label="Verified" /> : <small>(Getting Verified Soon)</small>}</h6>
                                     </div>
                                 </div>
                                 <div className="description">
@@ -39,23 +40,28 @@ class ProfilePage extends React.Component {
     }
 }
 
-class CreateUserPosts extends React.Component{
+/** The signed-in user's own posts (the page used to list everyone's). */
+class CreateUserPosts extends React.Component {
+    state = { posts: null };
 
-    state = {
-        postsList: [] // all posts being displayed
+    componentDidMount() {
+        fetchPosts({ username: this.props.user.username })
+            .then((posts) => this.setState({ posts }))
+            .catch(() => this.setState({ posts: [] }));
     }
-    componentDidMount(){
-        getPosts(this)
-    }
-    render(){
-        const userPosts = this.state.postsList;
-        return userPosts.map((p) => 
-            <div key={'post-col-' + p._id} className="col-md-4 col-sm-6">
+
+    removePost = (id) => this.setState((s) => ({ posts: s.posts.filter((p) => p._id !== id) }));
+
+    render() {
+        if (!this.state.posts) return null;
+        if (this.state.posts.length === 0) return <p className="text-center text-white w-100">No posts yet.</p>;
+        return this.state.posts.map((p) => (
+            <div key={p._id} className="col-md-4 col-sm-6">
                 <div className="post">
-                    <Post key={p.id} post={p} user={this.props.user} username = {this.props.username}/>
+                    <Post post={p} username={this.props.user.username} onDeleted={this.removePost} />
                 </div>
             </div>
-        )
+        ));
     }
 }
 

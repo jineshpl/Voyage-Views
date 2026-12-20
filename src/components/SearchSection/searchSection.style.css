@@ -1,5 +1,5 @@
 .search-section {
-	padding: 25px 0 25px;
+	padding: 45px 0 25px;
 }
 
 .filter {
@@ -22,4 +22,19 @@
     line-height: 30px;
     text-transform: uppercase;
     margin-left: 15px;
+}
+.search-bar-row {
+    margin-bottom: 1.5rem;
+}
+
+.search-input,
+.sort-select {
+    padding: 0.7rem 1rem;
+    border-radius: 2rem;
+}
+
+.clear-filters {
+    display: block;
+    margin-top: 0.5rem;
+    padding-left: 0;
 }

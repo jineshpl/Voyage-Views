@@ -1,16 +1,15 @@
 import React from 'react';
+import { CameraFill } from 'react-bootstrap-icons';
 //import '../stylesheet.css'
 import './AdminSettingsPage.style.css';
 import NavBar from '../components/navBar/navBar.component';
 import {Link} from "react-router-dom";
 
-import { admin } from '../info';
-
 class AdminPage extends React.Component {
     render(){
         return (
             <div>
-                <NavBar user = {admin}/>
+                <NavBar user={this.props.user}/>
                 <div className="settings-page">
                     <div className="container">
                         <div className="row">
@@ -21,7 +20,7 @@ class AdminPage extends React.Component {
                                         <img alt="Profile" src="/images/profile.png" />
                                         <input type="file" id="file" className="settings-profile-img-input" />
                                         <span className="settings-chage-profile-img-icon">
-                                            <i className="fas fa-camera text-light"></i>
+                                            <CameraFill className="text-light" />
                                         </span>
                                     </div>
                                 </div>

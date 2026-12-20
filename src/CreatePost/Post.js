@@ -1,132 +1,148 @@
 import React from 'react';
-//import '../stylesheet.css';
-import "./styles.css";
-import { Link } from 'react-router-dom';
-import { ChatLeftFill, HeartFill, X, ArrowsAngleExpand, Heart} from 'react-bootstrap-icons';
+import './styles.css';
+import { ChatLeftFill, HeartFill, X, ArrowsAngleExpand, Heart, Trash } from 'react-bootstrap-icons';
 import Button from 'react-bootstrap/Button';
 import { FormControl } from 'react-bootstrap';
-import { addComment, addLike } from '../actions/post';
+import { withRouter } from 'react-router-dom';
+import { addComment, setLiked, deletePost } from '../actions/post';
+
+const stars = (n) => '★'.repeat(n) + '✰'.repeat(5 - n);
+
+/** "3 days ago" style label for a date. */
+export const timeAgo = (date, now = Date.now()) => {
+    const s = Math.max(0, Math.round((now - new Date(date).getTime()) / 1000));
+    const units = [['year', 31536000], ['month', 2592000], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60]];
+    for (const [name, secs] of units) {
+        const n = Math.floor(s / secs);
+        if (n >= 1) return `${n} ${name}${n > 1 ? 's' : ''} ago`;
+    }
+    return 'just now';
+};
 
 class Post extends React.Component {
     state = {
         expand: false,
         likes: this.props.post.likes,
+        liked: Boolean(this.props.post.likedByMe),
         comments: this.props.post.comments,
-        id: this.props.post._id,
-        liked: false,
-        comment: "",
-        user: this.props.user
+        comment: '',
+        error: '',
+    };
+
+    requireSignIn() {
+        if (this.props.username) return true;
+        this.props.history.push('/Login');
+        return false;
     }
-    handleChange = (event) =>{
-        const value = event.target.value
-        this.setState({
-            comment: value
-        })
-    }
-    likeClicked= ()=> {
-        if (this.state.liked === false){
-            const num = this.state.likes + 1
-            this.setState({
-                likes: num,
-                liked: true
-            })
-        } else {
-            const num = this.state.likes - 1
-            this.setState({
-                likes: num,
-                liked: false
-            })
+
+    likeClicked = async () => {
+        if (!this.requireSignIn()) return;
+        const liked = !this.state.liked;
+        // Optimistic update, then take the server's count.
+        this.setState((s) => ({ liked, likes: s.likes + (liked ? 1 : -1) }));
+        try {
+            const res = await setLiked(this.props.post._id, liked);
+            this.setState({ liked: res.likedByMe, likes: res.likes });
+        } catch (e) {
+            this.setState((s) => ({ liked: !liked, likes: s.likes + (liked ? -1 : 1), error: 'Could not save your like.' }));
         }
-        addLike(this);
-    }
-    exitClicked = () => {
-        this.setState({
-            expand: false
-        })
-    }
+    };
 
-    expand = ()=> {
-        this.setState({
-            expand: true
-        })
-    }
-
-    leaveComment =()=> {
-        if(this.state.comment !== ""){
-            addComment(this)
-            const comments = this.state.comments
-            const value = {id: Math.floor(Math.random() * 100), user: this.props.username, comment: this.state.comment}
-            this.setState({
-                comments: [...comments, value],
-                comment: ""
-            })
+    leaveComment = async (event) => {
+        if (event) event.preventDefault();
+        const content = this.state.comment.trim();
+        if (!content || !this.requireSignIn()) return;
+        try {
+            const saved = await addComment(this.props.post._id, content);
+            this.setState((s) => ({ comments: [...s.comments, saved], comment: '', error: '' }));
+        } catch (e) {
+            this.setState({ error: 'Could not post your comment.' });
         }
-        // send api request to add comment to this post
-        
+    };
+
+    delete = async () => {
+        if (!window.confirm('Delete this post?')) return;
+        try {
+            await deletePost(this.props.post._id);
+            if (this.props.onDeleted) this.props.onDeleted(this.props.post._id);
+        } catch (e) {
+            this.setState({ error: 'Could not delete the post.' });
+        }
+    };
+
+    likeButton(id) {
+        return (
+            <Button id={id} variant="outline-info" onClick={this.likeClicked} aria-pressed={this.state.liked}
+                aria-label={this.state.liked ? 'Unlike' : 'Like'}>
+                {this.state.likes} {this.state.liked ? <HeartFill /> : <Heart />}
+            </Button>
+        );
     }
 
-	render(){
-        const post = this.props.post
-        if(this.state.expand){
-            return (<div className="postObject2">
-            <div className="postleft">
-                <img id="postObjectImage" alt="" src={post.image_url}/>
-                <Button id="exit" variant="outline-info" onClick={this.exitClicked}><X/></Button>
-                <div id="info">
-                    <Link to='/ProfilePage' id="user">{post.username}</Link>
-                    <Button id="like" variant="outline-info" onClick={this.likeClicked}>{this.state.likes} {this.state.liked ? <HeartFill/> : <Heart/>}</Button>
-                    <span id="dest"><strong> {post.destination} </strong></span>
-                    <span id="location"> {post.sightseeingLocation} </span> <br/>
-                </div>
-                <div id="captionContainer"></div>
-                <p id="caption">{post.caption}</p>
-                {post.rating === 1 && <span className="rating2"> ★✰✰✰✰ </span>}
-                {post.rating === 2 && <span className="rating2"> ★★✰✰✰ </span>}
-                {post.rating === 3 && <span className="rating2"> ★★★✰✰ </span>}
-                {post.rating === 4 && <span className="rating2"> ★★★★✰ </span>}
-                {post.rating === 5 && <span className="rating2"> ★★★★★ </span>}
-            </div>
-            <div className="commentSection">
-                <div className="comments">
-                    {this.state.comments.map((c)=>{
-                        return (<div key={c._id}className="comment">
-                            <img alt = "profile" className ="pp" src="https://www.seekpng.com/png/detail/966-9665493_my-profile-icon-blank-profile-image-circle.png"/>
-                            <span className="commentEl1"> {c.username} </span>
-                            <span className = "commentEl2" >{c.content}</span>
-                        </div>)
-                    })}
-                    <div id="leaveComment">
-                        <FormControl type="text" placeholder="Type your comment here" id="commentBox" value= {this.state.comment} onChange={this.handleChange}></FormControl>
-                        <Button variant="light" id="send" onClick={this.leaveComment}><ChatLeftFill/></Button>
+    render() {
+        const post = this.props.post;
+        const mine = this.props.username && this.props.username === post.username;
+        if (this.state.expand) {
+            return (
+                <div className="postObject2">
+                    <div className="postleft">
+                        <img id="postObjectImage" alt={`${post.sightseeingLocation || post.destination}`} src={post.image_url} />
+                        <Button id="exit" variant="outline-info" onClick={() => this.setState({ expand: false })} aria-label="Close"><X /></Button>
+                        <div id="info">
+                            <span id="user">@{post.username}</span>
+                            {this.likeButton('like')}
+                            <span id="dest"><strong> {post.destination} </strong></span>
+                            <span id="location"> {post.sightseeingLocation} </span> <br />
+                        </div>
+                        <p id="caption">{post.caption}</p>
+                        <span className="rating2" aria-label={`${post.rating} out of 5`}> {stars(post.rating)} </span>
+                        <small className="post-date">{timeAgo(post.createdAt)}</small>
+                    </div>
+                    <div className="commentSection">
+                        <div className="comments">
+                            {this.state.comments.length === 0 && <p className="no-comments">No comments yet.</p>}
+                            {this.state.comments.map((c) => (
+                                <div key={c._id} className="comment">
+                                    <img alt="" className="pp" src="/images/profile.png" />
+                                    <span className="commentEl1"> {c.username} </span>
+                                    <span className="commentEl2">{c.content}</span>
+                                </div>
+                            ))}
+                            <form id="leaveComment" onSubmit={this.leaveComment}>
+                                <FormControl type="text" maxLength={500} aria-label="Comment"
+                                    placeholder={this.props.username ? 'Type your comment here' : 'Sign in to comment'}
+                                    id="commentBox" value={this.state.comment} onChange={(e) => this.setState({ comment: e.target.value })} />
+                                <Button type="submit" variant="light" id="send" aria-label="Send comment"><ChatLeftFill /></Button>
+                            </form>
+                            {this.state.error && <p className="post-error">{this.state.error}</p>}
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>)
-
-        } else {
-            return (
-                <div className="postObject">
-                <img className="postImage" alt="" src={post.image_url}/>
+            );
+        }
+        return (
+            <div className="postObject">
+                <img className="postImage" alt={`${post.sightseeingLocation || post.destination}`} src={post.image_url} />
                 <div className="infoContainer">
-                <Link to='/ProfilePage' id="user2">{post.username}</Link><br/>
-                <Button id="like2" variant="outline-info" onClick={this.likeClicked}>{this.state.likes} {this.state.liked ? <HeartFill/> : <Heart/>}</Button>
-                <span id="dest2"><strong> {post.destination} </strong></span>
-                <span id="location2"> {post.sightseeingLocation} </span>
+                    <span id="user2">@{post.username}</span>
+                    <small className="post-date"> · {timeAgo(post.createdAt)}</small><br />
+                    {this.likeButton('like2')}
+                    <span id="dest2"><strong> {post.destination} </strong></span>
+                    <span id="location2"> {post.sightseeingLocation} </span>
                 </div>
                 <div className="captionContainer">
-                <p id="caption2">{post.caption}</p>
-                {post.rating === 1 && <span className="rating2"> ★✰✰✰✰ </span>}
-                {post.rating === 2 && <span className="rating2"> ★★✰✰✰ </span>}
-                {post.rating === 3 && <span className="rating2"> ★★★✰✰ </span>}
-                {post.rating === 4 && <span className="rating2"> ★★★★✰ </span>}
-                {post.rating === 5 && <span className="rating2"> ★★★★★ </span>}
+                    <p id="caption2">{post.caption}</p>
+                    <span className="rating2" aria-label={`${post.rating} out of 5`}> {stars(post.rating)} </span>
                 </div>
-                <button id="expand" onClick={this.expand}><ArrowsAngleExpand/></button>
-                <Button id="commentButton" variant="light" onClick={this.expand}><ChatLeftFill/></Button>
-
-                </div>
-            )
-        }
+                <button id="expand" onClick={() => this.setState({ expand: true })} aria-label="Expand post"><ArrowsAngleExpand /></button>
+                <Button id="commentButton" variant="light" onClick={() => this.setState({ expand: true })} aria-label="Comments">
+                    <ChatLeftFill /> {this.state.comments.length || ''}
+                </Button>
+                {mine && <Button className="deleteButton" variant="light" onClick={this.delete} aria-label="Delete post"><Trash /></Button>}
+                {this.state.error && <p className="post-error">{this.state.error}</p>}
+            </div>
+        );
     }
 }
-export {Post as default};
+
+export default withRouter(Post);
