@@ -22,6 +22,9 @@ modernized since.
 - **Engage**: one like per person (toggle on and off), comments, and deleting
   your own posts.
 - **Save for later**: bookmark any post and find it under **Saved**, grouped by destination. The list is private to you.
+- **Traveller pages**: tap a name on any post or comment to see that person's bio,
+  posts, the destinations they've reviewed and their average rating. Last names
+  aren't shown.
 - **Profiles**: a profile page with your own posts, editable name and bio, and a
   "Verify me" request that admins review on the **Verify Users** page.
 

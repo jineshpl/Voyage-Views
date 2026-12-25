@@ -225,6 +225,23 @@ test('sightseeing suggestions from users wait for approval', async () => {
     await agent.post(`/destination/${toronto._id}/approve`).send({ sightseeing: 'Casa Loma' }).expect(403);
 });
 
+test('a traveller page shows public details and totals, and nothing private', async () => {
+    await User.updateOne({ username: 'alex.r' }, { isAdmin: true, verificationRequested: true });
+    const { body } = await request(app).get('/user/alex.r').expect(200);
+    assert.equal(body.status, 0);
+    assert.deepEqual(Object.keys(body.user).sort(), ['description', 'firstName', 'joinedAt', 'username', 'verified']);
+    assert.equal(body.user.firstName, 'Alex');
+    assert.equal(body.user.verified, true);
+    assert.deepEqual(body.stats, { posts: 2, likes: 2, averageRating: 4, destinations: ['Toronto', 'Vancouver'] });
+    assert.ok(!JSON.stringify(body).includes('Rivera'));
+});
+
+test('a traveller without posts has empty totals, and an unknown name is free', async () => {
+    const { body } = await request(app).get('/user/demo').expect(200);
+    assert.deepEqual(body.stats, { posts: 0, likes: 0, averageRating: null, destinations: [] });
+    assert.deepEqual((await request(app).get('/user/nobody').expect(200)).body, { status: 1 });
+});
+
 test('the server does not serve its own source files', async () => {
     const res = await request(app).get('/server.js').set('Accept', 'application/javascript');
     assert.notEqual(res.status, 200);
