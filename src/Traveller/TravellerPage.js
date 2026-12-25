@@ -71,7 +71,7 @@ class TravellerPage extends React.Component {
                 {posts.length === 0 && <p className="traveller-muted">No posts yet.</p>}
                 <div className="row">
                     {posts.map((p) => (
-                        <div key={p._id} className="col-md-4 col-sm-6">
+                        <div key={p._id} className="col-lg-4 col-md-6">
                             <div className="post">
                                 <Post post={p} username={this.props.user ? this.props.user.username : ''} onDeleted={this.removePost} />
                             </div>

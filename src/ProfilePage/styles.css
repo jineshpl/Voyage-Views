@@ -13,8 +13,9 @@
     padding: 10px;
 }
 
-.profileInfo{
-    background-color: #76a6c7;
+/* .card so this wins over Bootstrap's white card, which hid the white text. */
+.card.profileInfo{
+    background-color: #31708e;
 }
 
 .description{
@@ -33,10 +34,26 @@
     font-size: 20px;
 }
 
-.header{
-    background-color: #76a6c7;
+.profileInfo .header{
+    background-color: transparent;
+    border: 0;
 }
 
-.posts{
+.row.posts{
     padding: 20px;
+    margin: 0;
+}
+
+@media (max-width: 991px) {
+    .profileDiv {
+        margin-left: 0;
+        margin-right: 0;
+    }
+    .profileInfo {
+        flex-wrap: wrap;
+    }
+    .description {
+        width: auto;
+        height: auto;
+    }
 }

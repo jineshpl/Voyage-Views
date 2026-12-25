@@ -4,16 +4,10 @@
 }
 
 .createPost{
-    padding: 50px;
-	padding-left: 100px;
-	padding-right: 200px;
+    padding: 50px 24px;
     background: #f7f9fb;  
 	position:relative;
-    height: 900px;
-    left: 50%;
-    top: 80px;
-    width:100%;
-    transform: translate(-50%, 0%);
+    margin-top: 80px;
 	background-color: rgb(198, 223, 231);
 }
 
@@ -23,7 +17,7 @@
 }
 
 .postimg{
-	max-width: 400px;
+	max-width: 100%;
 	max-height:400px;
 }
 
@@ -53,8 +47,9 @@
 }
 
 .postImage{
-	width: 350px;
+	width: 100%;
 	height: 200px;
+	object-fit: cover;
 	border-top-left-radius: 25px;
     border-top-right-radius: 25px;
 }
@@ -142,12 +137,13 @@ a{
 }
 .postObject{
     height: 400px;
-    width: 350px;
+    width: 100%;
+    max-width: 350px;
     background-color: #FFF;
 	position: relative;
-	display: inline-block;
+	display: block;
 	font-size: small;
-	margin: 20px;
+	margin: 20px auto;
 	border-radius: 25px;
 	box-shadow: 0px 0px 11px rgb(25, 25, 25, 0.5);
 	padding: 0px;
@@ -156,12 +152,12 @@ a{
 	background-color: #0b3450;
 }
 .infoContainer{
-	width:350px;
 	background-color: #0b3450;
 	height: 45px;
+	overflow: hidden;
 }
 #user2{
-    margin-left: 150px;
+    margin-left: 5px;
     color: #d3dee4;
 }
 #dest2{
@@ -185,7 +181,13 @@ a{
 
 #caption2{
 	text-align: center;
-	margin-top: 5px;
+	margin: 5px 8px;
+	overflow-wrap: anywhere;
+	/* The rest is there when you open the post. */
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 5;
+	overflow: hidden;
 }
 #commentButton{
 	position: absolute;
@@ -198,142 +200,149 @@ a{
 	border-bottom-right-radius: 25px;
 	border-top-left-radius: 5px;
 }
-.postObject2 {
-    background-color: #FFF;
-    height: 450px;
-    width: 1000px;
-    display: inline-block;
-    position: relative;
-	z-index: 400;
+/* An opened post: photo and caption beside the comments, or above them on a phone. */
+.modal-dialog.postDialog {
+    max-width: min(1140px, 100vw - 24px);
+    margin: 12px auto;
+}
+.modal-content.postObject2 {
+    display: grid;
+    grid-template-columns: 9fr 11fr;
+    height: min(560px, 90vh);
+    border: 0;
     border-radius: 25px;
-    box-shadow: 0px 0px 11px rgb(40 40 40 / 60%);
-    padding: 0px;
+    overflow: clip; /* not hidden, which would stop the close button from sticking */
 }
 .postleft {
-    float: left;
-    height: 100%;
-    width: 450px;
+    position: relative;
+    overflow-y: auto;
 }
 #postObjectImage {
+    display: block;
+    width: 100%;
     height: 300px;
-    width: 450px;
-    border-top-left-radius: 25px;
+    object-fit: cover;
 }
-
-#user{
-    margin-left: 200px;
+#info {
+    padding: 6px 12px 10px;
+    background-color: #0b3450;
+}
+#user, #dest, #location {
     color: #d3dee4;
-    margin-right: 180px;
 }
-#dest{
-    margin: 5px;
+#user {
+    display: block;
+}
+#dest {
     font-size: larger;
-    color: #d3dee4;
 }
-#likeNum{
-    float: right;
-}
-#like{
+#like {
     float: right;
     color: red;
-    padding: 5px;
-    margin-right: 3px;
-    height: 15px;
-    border: none;
-    box-shadow: none !important
-}
-.postleft button:hover{
-    background-color: #0b3450;
-    color: red;
-}
-#location{
-    margin: 5px;
-    color: #d3dee4;
-}
-#caption{
-    text-align: center;
-}
-#info{
-    height: 75;
-    background-color: #0b3450;
-}
-#exit{
-    right: 0;
-    top: 0;
-    position: absolute;
-    height: 35px;
     padding: 0;
-    width: 35px;
     border: none;
-    background-color:#0b3450;
     box-shadow: none !important;
+}
+.postleft button:hover {
+    background-color: #0b3450;
+    color: red;
+}
+#caption {
+    padding: 12px;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+#exit {
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: 0;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
     border-radius: 0;
+    background-color: #0b3450;
 }
 .commentSection {
-    float: left;
-    height: 100%;
-    background-color:#d8e2ec;
-    width: 550px;
-    border-bottom-right-radius: 25px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background-color: #e3e8eb;
 }
-.commentEl1{
+.comments {
+    flex: 1;
+    padding: 12px 48px 12px 12px; /* the close button is in the corner */
+    overflow-y: auto;
+}
+.commentEl1 {
     font-weight: bolder;
 }
-.comment{
-    margin:5px;
+.commentEl2 {
+    overflow-wrap: anywhere;
 }
-.pp{
+.comment {
+    margin-bottom: 10px;
+}
+.pp {
     height: 35px;
     width: 35px;
     border-radius: 50%;
 }
-.comments{
-    height: 400px;
-    width: 100%;
-    display: inline-block;
-    background-color:#e3e8eb;
-    overflow: auto;
-}
 #leaveComment {
-    height: 50px;
-    position: absolute;
-    width: 550px;
-    background-color:#0b3450;
-    bottom: 0;
-    border-bottom-right-radius: 25px;
-
+    display: flex;
+    gap: 8px;
+    padding: 8px;
+    background-color: #0b3450;
 }
-.rating2{
+#commentBox {
+    padding: 6px 10px;
+    box-shadow: none !important;
+}
+#send {
+    flex: none;
+    width: 40px;
+    padding: 0;
+    color: #0b3450;
+    border-radius: 15px;
+}
+@media (max-width: 767px) {
+    .modal-content.postObject2 {
+        display: block;
+        height: auto;
+        max-height: none;
+    }
+    #postObjectImage {
+        height: 220px;
+    }
+    .comments {
+        padding: 12px;
+    }
+    /* Stays in reach while a long post scrolls. */
+    #exit {
+        position: sticky;
+        float: right;
+        margin-bottom: -40px;
+    }
+}
+.rating2 {
     position: absolute;
-    font-weight: bolder;
     bottom: 0;
     left: 0;
+    padding: 5px;
     font-size: 18px;
+    font-weight: bolder;
     color: gold;
     background-color: #0b3450;
-    padding: 5px;
     border-bottom-left-radius: 25px;
     border-top-right-radius: 25px;
 }
-#commentBox{
-    width: 490px;
-    padding: 5px;
-    margin: 7px;
-    display: inline-block;
-    box-shadow: none !important;
-}
-#send{
-    height: 34px;
-    width: 30px;
-    padding: 0;
-    margin: 8px;
-    color:#0b3450;
-    border-radius: 15px;
-}
-.infoContainer2{
-    height: 50px;
-    width:350px;
-	background-color: #0b3450;
+/* A long caption scrolls in an opened post, so the stars go after it. */
+.postleft .rating2 {
+    position: static;
+    margin-left: 12px;
+    padding: 5px 10px;
+    border-radius: 25px;
 }
 
 .posts-section {
@@ -355,7 +364,6 @@ a{
     color: #F7F9FB;
     font-size: larger;
     font-weight: lighter;
-    width: 50%;
     margin: 0 auto;
     text-align: center;
 
@@ -418,4 +426,11 @@ a{
 .postObject button.saveButton:hover {
     color: #f7f9fb;
     background-color: #0b3450;
+}
+
+@media (min-width: 992px) {
+    .createPost {
+        padding-left: 100px;
+        padding-right: 200px;
+    }
 }

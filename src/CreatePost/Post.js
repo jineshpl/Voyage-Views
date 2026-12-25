@@ -2,6 +2,7 @@ import React from 'react';
 import './styles.css';
 import { ChatLeftFill, HeartFill, X, ArrowsAngleExpand, Heart, Trash, Bookmark, BookmarkFill } from 'react-bootstrap-icons';
 import Button from 'react-bootstrap/Button';
+import Modal from 'react-bootstrap/Modal';
 import { FormControl } from 'react-bootstrap';
 import { Link, withRouter } from 'react-router-dom';
 import { addComment, setLiked, setSaved, deletePost } from '../actions/post';
@@ -105,48 +106,54 @@ class Post extends React.Component {
         );
     }
 
+    close = () => this.setState({ expand: false });
+
+    /** The post opened up, with its comments. */
+    dialog() {
+        const post = this.props.post;
+        return (
+            <Modal show={this.state.expand} onHide={this.close} centered dialogClassName="postDialog" contentClassName="postObject2"
+                aria-label={`Post by ${post.username} about ${post.sightseeingLocation || post.destination}`}>
+                <Button id="exit" variant="outline-info" onClick={this.close} aria-label="Close"><X /></Button>
+                <div className="postleft">
+                    <img id="postObjectImage" alt={`${post.sightseeingLocation || post.destination}`} src={post.image_url} />
+                    {this.saveButton()}
+                    <div id="info">
+                        <Link id="user" onClick={this.close} to={`/u/${post.username}`}>@{post.username}</Link>
+                        {this.likeButton('like')}
+                        <span id="dest"><strong> {post.destination} </strong></span>
+                        <span id="location"> {post.sightseeingLocation} </span> <br />
+                    </div>
+                    <p id="caption">{post.caption}</p>
+                    <span className="rating2" aria-label={`${post.rating} out of 5`}> {stars(post.rating)} </span>
+                    <small className="post-date">{timeAgo(post.createdAt)}</small>
+                </div>
+                <div className="commentSection">
+                    <div className="comments">
+                        {this.state.comments.length === 0 && <p className="no-comments">No comments yet.</p>}
+                        {this.state.comments.map((c) => (
+                            <div key={c._id} className="comment">
+                                <img alt="" className="pp" src="/images/profile.png" />
+                                <Link className="commentEl1" onClick={this.close} to={`/u/${c.username}`}> {c.username} </Link>
+                                <span className="commentEl2">{c.content}</span>
+                            </div>
+                        ))}
+                    </div>
+                    {this.state.error && <p className="post-error">{this.state.error}</p>}
+                    <form id="leaveComment" onSubmit={this.leaveComment}>
+                        <FormControl type="text" maxLength={500} aria-label="Comment"
+                            placeholder={this.props.username ? 'Type your comment here' : 'Sign in to comment'}
+                            id="commentBox" value={this.state.comment} onChange={(e) => this.setState({ comment: e.target.value })} />
+                        <Button type="submit" variant="light" id="send" aria-label="Send comment"><ChatLeftFill /></Button>
+                    </form>
+                </div>
+            </Modal>
+        );
+    }
+
     render() {
         const post = this.props.post;
         const mine = this.props.username && this.props.username === post.username;
-        if (this.state.expand) {
-            return (
-                <div className="postObject2">
-                    <div className="postleft">
-                        <img id="postObjectImage" alt={`${post.sightseeingLocation || post.destination}`} src={post.image_url} />
-                        {this.saveButton()}
-                        <Button id="exit" variant="outline-info" onClick={() => this.setState({ expand: false })} aria-label="Close"><X /></Button>
-                        <div id="info">
-                            <Link id="user" to={`/u/${post.username}`}>@{post.username}</Link>
-                            {this.likeButton('like')}
-                            <span id="dest"><strong> {post.destination} </strong></span>
-                            <span id="location"> {post.sightseeingLocation} </span> <br />
-                        </div>
-                        <p id="caption">{post.caption}</p>
-                        <span className="rating2" aria-label={`${post.rating} out of 5`}> {stars(post.rating)} </span>
-                        <small className="post-date">{timeAgo(post.createdAt)}</small>
-                    </div>
-                    <div className="commentSection">
-                        <div className="comments">
-                            {this.state.comments.length === 0 && <p className="no-comments">No comments yet.</p>}
-                            {this.state.comments.map((c) => (
-                                <div key={c._id} className="comment">
-                                    <img alt="" className="pp" src="/images/profile.png" />
-                                    <Link className="commentEl1" to={`/u/${c.username}`}> {c.username} </Link>
-                                    <span className="commentEl2">{c.content}</span>
-                                </div>
-                            ))}
-                            <form id="leaveComment" onSubmit={this.leaveComment}>
-                                <FormControl type="text" maxLength={500} aria-label="Comment"
-                                    placeholder={this.props.username ? 'Type your comment here' : 'Sign in to comment'}
-                                    id="commentBox" value={this.state.comment} onChange={(e) => this.setState({ comment: e.target.value })} />
-                                <Button type="submit" variant="light" id="send" aria-label="Send comment"><ChatLeftFill /></Button>
-                            </form>
-                            {this.state.error && <p className="post-error">{this.state.error}</p>}
-                        </div>
-                    </div>
-                </div>
-            );
-        }
         return (
             <div className="postObject">
                 <img className="postImage" alt={`${post.sightseeingLocation || post.destination}`} src={post.image_url} />
@@ -168,6 +175,7 @@ class Post extends React.Component {
                 </Button>
                 {mine && <Button className="deleteButton" variant="light" onClick={this.delete} aria-label="Delete post"><Trash /></Button>}
                 {this.state.error && <p className="post-error">{this.state.error}</p>}
+                {this.dialog()}
             </div>
         );
     }

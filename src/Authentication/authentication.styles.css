@@ -35,11 +35,12 @@ Input{
     margin-top: 10px;
     border-radius: 25px;
     width: 250px;
+    max-width: 100%;
 }
   
 .input_box {
-    width: 400px;
-    padding: 50px;
+    width: min(400px, 100vw);
+    padding: 50px min(50px, 10vw);
     border-radius: 10px;
     background-color: #31708e;
     border: 10px solid #FFF;
