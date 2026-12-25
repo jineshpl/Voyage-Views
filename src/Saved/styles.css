@@ -1,0 +1,17 @@
+.saved-page {
+    min-height: 60vh;
+    padding-top: 150px;
+    padding-bottom: 40px;
+}
+.saved-hint, .saved-note {
+    color: #50626e;
+}
+.saved-destination {
+    margin-top: 28px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #c6d3da;
+}
+.saved-destination small {
+    color: #50626e;
+    font-size: 0.9rem;
+}

@@ -386,3 +386,26 @@ a{
 .infoContainer .post-date {
     color: rgba(255, 255, 255, 0.7);
 }
+
+.saveButton,
+.postObject button.saveButton {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    height: 30px;
+    padding: 0 9px;
+    color: #0b3450;
+    background-color: rgba(255, 255, 255, 0.85);
+    border: 0;
+    border-radius: 5px;
+}
+/* On a card, the top left corner belongs to the delete button. */
+.postObject button.saveButton {
+    left: auto;
+    right: 54px;
+}
+.saveButton:hover,
+.postObject button.saveButton:hover {
+    color: #f7f9fb;
+    background-color: #0b3450;
+}

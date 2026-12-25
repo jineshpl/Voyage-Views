@@ -52,6 +52,7 @@ class Footer extends React.Component {
                                 <p className="footer-heading">Main</p>
                                 <Link className="footer-link" to="/">Home</Link>
                                 <Link className="footer-link" to="/ProfilePage">Personal Profile</Link>
+                                <Link className="footer-link" to="/Saved">Saved Posts</Link>
                                 <Link className="footer-link" to="/CreatePost">Create a Post</Link>
                             </div>
                             <div className="footer-column">

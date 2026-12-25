@@ -35,6 +35,14 @@ class NavBar extends React.Component {
                                 <ul className="navbar-nav ms-auto mb-2 mb-lg-0">
                                     {this.state.user ? (
                                         <li className="nav-item">
+                                            <Link to='/Saved' className="nav-link">
+                                                Saved
+                                            </Link>
+                                        </li>
+                                    ) : ('')
+                                    }
+                                    {this.state.user ? (
+                                        <li className="nav-item">
                                             <Link to='/CreatePost' className="nav-link" aria-current="page">
                                                 Create Post
                                             </Link>

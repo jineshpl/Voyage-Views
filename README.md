@@ -21,6 +21,7 @@ modernized since.
   destination and sightseeing spot. Suggest a new spot and an admin approves it.
 - **Engage**: one like per person (toggle on and off), comments, and deleting
   your own posts.
+- **Save for later**: bookmark any post and find it under **Saved**, grouped by destination. The list is private to you.
 - **Profiles**: a profile page with your own posts, editable name and bio, and a
   "Verify me" request that admins review on the **Verify Users** page.
 
@@ -77,7 +78,7 @@ npm test        # API tests; needs MongoDB at MONGODB_URI (a throwaway database 
 npm run build   # also lints the React code
 ```
 
-The tests cover sign-up and sign-in, posting with an upload, likes, comments,
+The tests cover sign-up and sign-in, posting with an upload, likes, saves, comments,
 deleting, search and sorting, and the access rules below. CI runs them on every
 push and pull request against a MongoDB service container.
 
@@ -101,10 +102,11 @@ push and pull request against a MongoDB service container.
 
 | Method | Path | Auth | What |
 |---|---|---|---|
-| `GET` | `/posts?destination=&rating=&q=&sort=recent\|top\|rating&username=` | | List posts (`destination` and `rating` take comma-separated values) |
+| `GET` | `/posts?destination=&rating=&q=&sort=recent\|top\|rating&username=&saved=true` | (`saved` needs a user) | List posts (`destination` and `rating` take comma-separated values; `saved=true` keeps only your saved posts) |
 | `POST` | `/posts` | user | Create a post (multipart: `image`, `destination`, `rating`, `sightseeingLocation`, `caption`) |
 | `POST` | `/posts/:id` | user | Add a comment `{content}` |
 | `PUT` | `/posts/:id/like` | user | Like or unlike `{liked: true\|false}` |
+| `PUT` | `/posts/:id/save` | user | Save for later or undo `{saved: true\|false}` |
 | `DELETE` | `/posts/:id` | author or admin | Delete a post |
 | `GET` | `/destination` | | Destinations and their sightseeing spots |
 | `POST` | `/destination/:id` | user | Suggest a spot `{sightseeing}` (admins add it directly) |
