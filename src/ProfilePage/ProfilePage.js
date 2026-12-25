@@ -58,7 +58,7 @@ class CreateUserPosts extends React.Component {
         if (!this.state.posts) return null;
         if (this.state.posts.length === 0) return <p className="text-center text-white w-100">No posts yet.</p>;
         return this.state.posts.map((p) => (
-            <div key={p._id} className="col-md-4 col-sm-6">
+            <div key={p._id} className="col-lg-4 col-md-6">
                 <div className="post">
                     <Post post={p} username={this.props.user.username} onDeleted={this.removePost} />
                 </div>

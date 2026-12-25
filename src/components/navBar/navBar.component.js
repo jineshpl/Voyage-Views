@@ -8,7 +8,8 @@ class NavBar extends React.Component {
         super(props);
     
         this.state = {
-            user: this.props.user
+            user: this.props.user,
+            open: false, // the menu on small screens
         }
     }
 
@@ -28,10 +29,11 @@ class NavBar extends React.Component {
                             <a className="navbar-brand" href="/">
                                 <img className="navBar-logo" src="/images/logo.png" alt="logo" />
                             </a>
-                            <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
+                            <button className="navbar-toggler" type="button" onClick={() => this.setState((s) => ({ open: !s.open }))}
+                                aria-controls="navbarSupportedContent" aria-expanded={this.state.open} aria-label="Menu">
                                 <span className="navbar-toggler-icon"></span>
                             </button>
-                            <div className="collapse navbar-collapse" id="navbarSupportedContent">
+                            <div className={`collapse navbar-collapse${this.state.open ? ' show' : ''}`} id="navbarSupportedContent">
                                 <ul className="navbar-nav ms-auto mb-2 mb-lg-0">
                                     {this.state.user ? (
                                         <li className="nav-item">

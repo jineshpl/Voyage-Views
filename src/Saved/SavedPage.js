@@ -41,7 +41,7 @@ class SavedPage extends React.Component {
                 <h4 className="saved-destination">{destination} <small>{group.length} saved</small></h4>
                 <div className="row">
                     {group.map((p) => (
-                        <div key={p._id} className="col-md-4 col-sm-6">
+                        <div key={p._id} className="col-lg-4 col-md-6">
                             <div className="post">
                                 <Post post={p} username={this.props.user.username} onDeleted={this.remove} onUnsaved={this.remove} />
                             </div>
