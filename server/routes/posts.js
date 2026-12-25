@@ -4,6 +4,7 @@ const express = require('express');
 const multer = require('multer');
 const { Post } = require('../models/post');
 const { Destination } = require('../models/destination');
+const { Save } = require('../models/save');
 const { requireUser } = require('../lib/auth');
 const { wrap, validId } = require('../lib/http');
 
@@ -28,6 +29,7 @@ function createPostsRouter({ imageStore }) {
      * List posts. Optional query:
      *   destination=Toronto,Vancouver  rating=4,5  username=alex
      *   q=text (caption, spot or destination)  sort=recent|top|rating
+     *   saved=true (only posts the signed-in user saved)
      */
     router.get('/posts', wrap(async (req, res) => {
         const match = {};
@@ -40,6 +42,11 @@ function createPostsRouter({ imageStore }) {
             const rx = new RegExp(escapeRegex(req.query.q.trim().slice(0, 100)), 'i');
             match.$or = [{ caption: rx }, { sightseeingLocation: rx }, { destination: rx }];
         }
+        const myId = req.session.userId;
+        if (req.query.saved === 'true') {
+            if (!myId) return res.status(401).json({ error: 'Sign in first.' });
+            match._id = { $in: await Save.distinct('post', { user: myId }) };
+        }
         const sort = SORTS[req.query.sort] || SORTS.recent;
 
         const ids = await Post.aggregate([
@@ -51,9 +58,13 @@ function createPostsRouter({ imageStore }) {
         ]);
         const byId = new Map((await Post.find({ _id: { $in: ids.map((d) => d._id) } })).map((p) => [String(p._id), p]));
         const me = req.session.username;
-        res.json(ids.map(({ _id }) => {
+        const saved = new Set(
+            myId ? (await Save.distinct('post', { user: myId, post: { $in: ids.map((d) => d._id) } })).map(String) : []
+        );
+        return res.json(ids.map(({ _id }) => {
             const p = byId.get(String(_id)).toJSON();
             p.likedByMe = Boolean(me && p.likedBy.includes(me));
+            p.savedByMe = saved.has(String(_id));
             delete p.likedBy;
             return p;
         }));
@@ -99,6 +110,23 @@ function createPostsRouter({ imageStore }) {
         return res.json({ likes: post.likedBy.length, likedByMe: post.likedBy.includes(req.user.username) });
     }));
 
+    // Save a post for later, or take it off the list. Idempotent, and private:
+    // nobody else is told, not even the author.
+    router.put('/posts/:id/save', validId, requireUser, wrap(async (req, res) => {
+        const key = { user: req.user._id, post: req.params.id };
+        if (req.body.saved === false) {
+            await Save.deleteOne(key);
+            return res.json({ savedByMe: false });
+        }
+        if (!(await Post.exists({ _id: req.params.id }))) return res.status(404).json({ error: 'Not found.' });
+        try {
+            await Save.updateOne(key, { $setOnInsert: key }, { upsert: true });
+        } catch (err) {
+            if (err.code !== 11000) throw err; // two clicks at once: it's saved either way
+        }
+        return res.json({ savedByMe: true });
+    }));
+
     // Delete your own post (admins may delete any).
     router.delete('/posts/:id', validId, requireUser, wrap(async (req, res) => {
         const post = await Post.findById(req.params.id);
@@ -107,6 +135,7 @@ function createPostsRouter({ imageStore }) {
             return res.status(403).json({ error: 'You can only delete your own posts.' });
         }
         await post.deleteOne();
+        await Save.deleteMany({ post: post._id });
         await imageStore.remove(post.image_id).catch(() => {});
         return res.status(204).end();
     }));

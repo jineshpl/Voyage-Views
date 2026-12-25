@@ -5,6 +5,7 @@ import AdminVerifyUser from './AdminPage/AdminPages/adminVerifyUsers';
 import Authentication from './Authentication/authentication.js';
 import CreatePost from './CreatePost/CreatePost';
 import ProfilePage from './ProfilePage/ProfilePage';
+import SavedPage from './Saved/SavedPage';
 import SettingsPage from './SettingsPage/SettingsPage';
 import TimeLine from './Timeline/TimeLine';
 // import Home from './Home/Home';
@@ -51,6 +52,7 @@ class App extends React.Component {
             <Route exact path='/Register' render={() => (this.state.user ? <Redirect to="/" /> : ( ReactSession.get("signup") ? <Authentication route='Register'/> : <Redirect to="/signup" /> ) )}/>
             <Route exact path='/CreatePost' render={() => (!this.state.user ? <Redirect to="/" /> : <CreatePost user={this.state.user}/>)}/>
             <Route exact path='/ProfilePage' render={() => (!this.state.user ? <Redirect to="/" /> : <ProfilePage user={this.state.user}/>)}/>
+            <Route exact path='/Saved' render={() => (!this.state.user ? <Redirect to="/Login" /> : <SavedPage user={this.state.user}/>)}/>
             <Route exact path='/AdminPage' render={() => (<AdminPage user={this.state.user}/>)}/>
             <Route exact path='/AdminPage/verifyusers' render={() => (<AdminVerifyUser user={this.state.user}/>)}/>
             <Route exact path='/AdminPage/approveposts' render={() => (<AdminPage user={this.state.user}/>)}/>

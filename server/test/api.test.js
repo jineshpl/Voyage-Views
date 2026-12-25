@@ -13,6 +13,7 @@ const { createApp } = require('../app');
 const { createImageStore } = require('../lib/imageStore');
 const { seedIfEmpty, DEMO_PASSWORD } = require('../seed');
 const { User } = require('../models/user');
+const { Save } = require('../models/save');
 
 const base = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/voyageviews';
 const uri = base.replace(/\/[^/?]*(\?|$)/, `/vv_test_${process.pid}$1`);
@@ -120,6 +121,57 @@ test('likes are one per user and can be undone', async () => {
     assert.deepEqual(undo.body, { likes: post.likes - 1, likedByMe: false });
     const list = await agent.get('/posts?sort=rating');
     assert.equal(list.body[0].likedByMe, false);
+});
+
+test('saving a post is per user, repeatable and can be undone', async () => {
+    const agent = await signIn();
+    const [first, second] = (await agent.get('/posts')).body;
+    assert.equal(first.savedByMe, false);
+    await agent.put(`/posts/${first._id}/save`).send({ saved: true }).expect(200, { savedByMe: true });
+    await agent.put(`/posts/${first._id}/save`).send({ saved: true }).expect(200, { savedByMe: true });
+    assert.equal(await Save.countDocuments(), 1);
+    await Promise.all([1, 2, 3, 4].map(() => agent.put(`/posts/${second._id}/save`).send({ saved: true }).expect(200)));
+    assert.equal(await Save.countDocuments(), 2);
+
+    const saved = (await agent.get('/posts?saved=true').expect(200)).body;
+    assert.deepEqual(saved.map((p) => p._id), [first._id, second._id]);
+    assert.ok(saved.every((p) => p.savedByMe));
+    const filtered = (await agent.get(`/posts?saved=true&destination=${first.destination}`)).body;
+    assert.deepEqual(filtered.map((p) => p._id), [first._id]);
+
+    await agent.put(`/posts/${first._id}/save`).send({ saved: false }).expect(200, { savedByMe: false });
+    await agent.put(`/posts/${first._id}/save`).send({ saved: false }).expect(200, { savedByMe: false });
+    assert.deepEqual((await agent.get('/posts?saved=true')).body.map((p) => p._id), [second._id]);
+});
+
+test('saves are private and need a signed-in user', async () => {
+    const demo = await signIn();
+    const [post] = (await demo.get('/posts')).body;
+    await demo.put(`/posts/${post._id}/save`).send({ saved: true }).expect(200);
+
+    await request(app).get('/posts?saved=true').expect(401);
+    await request(app).put(`/posts/${post._id}/save`).send({ saved: true }).expect(401);
+    const author = await signIn(post.username);
+    assert.deepEqual((await author.get('/posts?saved=true')).body, []);
+    assert.equal((await author.get('/posts')).body[0].savedByMe, false);
+    const demoId = String((await User.findOne({ username: 'demo' }))._id);
+    for (const path of ['/posts', '/user/demo', '/users/check-session']) {
+        const text = (await author.get(path)).text;
+        assert.ok(!/savedBy(?!Me)|"saves?"/.test(text), path);
+    }
+    assert.ok(!(await author.get('/posts')).text.includes(demoId));
+});
+
+test('saving a missing post is a 404, and deleting a post clears its saves', async () => {
+    const demo = await signIn();
+    await demo.put('/posts/not-an-id/save').send({ saved: true }).expect(404);
+    await demo.put('/posts/0123456789abcdef01234567/save').send({ saved: true }).expect(404);
+    const [post] = (await demo.get('/posts?username=priya')).body;
+    await demo.put(`/posts/${post._id}/save`).send({ saved: true }).expect(200);
+    const author = await signIn('priya');
+    await author.delete(`/posts/${post._id}`).expect(204);
+    assert.equal(await Save.countDocuments(), 0);
+    assert.deepEqual((await demo.get('/posts?saved=true')).body, []);
 });
 
 test('comments are attributed to the signed-in user', async () => {

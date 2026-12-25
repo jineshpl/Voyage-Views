@@ -1,10 +1,10 @@
 import React from 'react';
 import './styles.css';
-import { ChatLeftFill, HeartFill, X, ArrowsAngleExpand, Heart, Trash } from 'react-bootstrap-icons';
+import { ChatLeftFill, HeartFill, X, ArrowsAngleExpand, Heart, Trash, Bookmark, BookmarkFill } from 'react-bootstrap-icons';
 import Button from 'react-bootstrap/Button';
 import { FormControl } from 'react-bootstrap';
 import { withRouter } from 'react-router-dom';
-import { addComment, setLiked, deletePost } from '../actions/post';
+import { addComment, setLiked, setSaved, deletePost } from '../actions/post';
 
 const stars = (n) => '★'.repeat(n) + '✰'.repeat(5 - n);
 
@@ -24,6 +24,7 @@ class Post extends React.Component {
         expand: false,
         likes: this.props.post.likes,
         liked: Boolean(this.props.post.likedByMe),
+        saved: Boolean(this.props.post.savedByMe),
         comments: this.props.post.comments,
         comment: '',
         error: '',
@@ -45,6 +46,21 @@ class Post extends React.Component {
             this.setState({ liked: res.likedByMe, likes: res.likes });
         } catch (e) {
             this.setState((s) => ({ liked: !liked, likes: s.likes + (liked ? -1 : 1), error: 'Could not save your like.' }));
+        }
+    };
+
+    saveClicked = async () => {
+        if (this.saving || !this.requireSignIn()) return;
+        const saved = !this.state.saved;
+        this.saving = true;
+        this.setState({ saved, error: '' });
+        try {
+            await setSaved(this.props.post._id, saved);
+            if (!saved && this.props.onUnsaved) this.props.onUnsaved(this.props.post._id);
+        } catch (e) {
+            this.setState({ saved: !saved, error: 'Could not update your saved posts.' });
+        } finally {
+            this.saving = false;
         }
     };
 
@@ -79,6 +95,16 @@ class Post extends React.Component {
         );
     }
 
+    saveButton() {
+        const label = this.state.saved ? 'Remove from saved' : 'Save for later';
+        return (
+            <button type="button" className="saveButton" onClick={this.saveClicked} aria-pressed={this.state.saved}
+                aria-label={label} title={label}>
+                {this.state.saved ? <BookmarkFill /> : <Bookmark />}
+            </button>
+        );
+    }
+
     render() {
         const post = this.props.post;
         const mine = this.props.username && this.props.username === post.username;
@@ -87,6 +113,7 @@ class Post extends React.Component {
                 <div className="postObject2">
                     <div className="postleft">
                         <img id="postObjectImage" alt={`${post.sightseeingLocation || post.destination}`} src={post.image_url} />
+                        {this.saveButton()}
                         <Button id="exit" variant="outline-info" onClick={() => this.setState({ expand: false })} aria-label="Close"><X /></Button>
                         <div id="info">
                             <span id="user">@{post.username}</span>
@@ -134,6 +161,7 @@ class Post extends React.Component {
                     <p id="caption2">{post.caption}</p>
                     <span className="rating2" aria-label={`${post.rating} out of 5`}> {stars(post.rating)} </span>
                 </div>
+                {this.saveButton()}
                 <button id="expand" onClick={() => this.setState({ expand: true })} aria-label="Expand post"><ArrowsAngleExpand /></button>
                 <Button id="commentButton" variant="light" onClick={() => this.setState({ expand: true })} aria-label="Comments">
                     <ChatLeftFill /> {this.state.comments.length || ''}
