@@ -360,6 +360,16 @@ a{
     text-align: center;
 
 }
+#user, #user2, .commentEl1 {
+    text-decoration: none;
+}
+#user:hover, #user2:hover, .commentEl1:hover {
+    text-decoration: underline;
+}
+.commentEl1 {
+    color: inherit;
+}
+
 .post-date {
     color: #6c757d;
     font-size: 0.8rem;

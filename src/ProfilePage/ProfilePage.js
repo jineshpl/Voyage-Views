@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { StarFill } from 'react-bootstrap-icons';
 import NavBar from '../components/navBar/navBar.component';
 import './styles.css';
@@ -27,6 +28,7 @@ class ProfilePage extends React.Component {
                                 <div className="description">
                                     <h5 className="text-white">A little about myself:</h5>
                                     <p className="card-text text-white">{this.props.user.description}</p>
+                                    <Link className="text-white" to={`/u/${this.props.user.username}`}>See what others see</Link>
                                 </div>
                             </div>
                         </div>

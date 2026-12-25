@@ -23,6 +23,14 @@ export const fetchPosts = async (filters = {}) => {
     return res.json();
 };
 
+/** A traveller's public details and totals: {user, stats}, or null if nobody has that name. */
+export const fetchTraveller = async (username) => {
+    const res = await fetch(`${API_HOST}/user/${encodeURIComponent(username)}`);
+    if (!res.ok) throw new Error('Could not load this traveller');
+    const { user, stats } = await res.json();
+    return user ? { user, stats } : null;
+};
+
 /** Add a comment as the signed-in user. Resolves to the saved comment. */
 export const addComment = async (postId, content) => {
     const res = await fetch(`${API_HOST}/posts/${postId}`, { method: 'POST', ...json({ content }) });

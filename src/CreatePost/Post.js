@@ -3,7 +3,7 @@ import './styles.css';
 import { ChatLeftFill, HeartFill, X, ArrowsAngleExpand, Heart, Trash, Bookmark, BookmarkFill } from 'react-bootstrap-icons';
 import Button from 'react-bootstrap/Button';
 import { FormControl } from 'react-bootstrap';
-import { withRouter } from 'react-router-dom';
+import { Link, withRouter } from 'react-router-dom';
 import { addComment, setLiked, setSaved, deletePost } from '../actions/post';
 
 const stars = (n) => '★'.repeat(n) + '✰'.repeat(5 - n);
@@ -116,7 +116,7 @@ class Post extends React.Component {
                         {this.saveButton()}
                         <Button id="exit" variant="outline-info" onClick={() => this.setState({ expand: false })} aria-label="Close"><X /></Button>
                         <div id="info">
-                            <span id="user">@{post.username}</span>
+                            <Link id="user" to={`/u/${post.username}`}>@{post.username}</Link>
                             {this.likeButton('like')}
                             <span id="dest"><strong> {post.destination} </strong></span>
                             <span id="location"> {post.sightseeingLocation} </span> <br />
@@ -131,7 +131,7 @@ class Post extends React.Component {
                             {this.state.comments.map((c) => (
                                 <div key={c._id} className="comment">
                                     <img alt="" className="pp" src="/images/profile.png" />
-                                    <span className="commentEl1"> {c.username} </span>
+                                    <Link className="commentEl1" to={`/u/${c.username}`}> {c.username} </Link>
                                     <span className="commentEl2">{c.content}</span>
                                 </div>
                             ))}
@@ -151,7 +151,7 @@ class Post extends React.Component {
             <div className="postObject">
                 <img className="postImage" alt={`${post.sightseeingLocation || post.destination}`} src={post.image_url} />
                 <div className="infoContainer">
-                    <span id="user2">@{post.username}</span>
+                    <Link id="user2" to={`/u/${post.username}`}>@{post.username}</Link>
                     <small className="post-date"> · {timeAgo(post.createdAt)}</small><br />
                     {this.likeButton('like2')}
                     <span id="dest2"><strong> {post.destination} </strong></span>

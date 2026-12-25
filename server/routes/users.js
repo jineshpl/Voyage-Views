@@ -3,6 +3,7 @@
 const express = require('express');
 const rateLimit = require('express-rate-limit');
 const { User } = require('../models/user');
+const { Post } = require('../models/post');
 const { requireUser, requireAdmin } = require('../lib/auth');
 const { wrap, validId } = require('../lib/http');
 
@@ -70,10 +71,35 @@ router.get('/users/check-session', wrap(async (req, res) => {
     return res.json({ currentUser: user });
 }));
 
-// Whether a username is free (used by the sign-up form).
+// What anyone may see about a traveller, plus totals from their posts. Also how
+// the sign-up form checks that a username is free: {status: 0 taken, 1 free}.
+// Fields are listed one by one so that new ones on the user stay private: last
+// names, admin rights and verification requests are nobody else's business.
 router.get('/user/:username', wrap(async (req, res) => {
     const user = await User.findOne({ username: req.params.username });
-    return user ? res.json({ status: 0, user }) : res.json({ status: 1, user: undefined });
+    if (!user) return res.json({ status: 1, user: undefined });
+    const [totals] = await Post.aggregate([
+        { $match: { username: user.username } },
+        { $group: {
+            _id: null,
+            posts: { $sum: 1 },
+            likes: { $sum: { $size: '$likedBy' } },
+            averageRating: { $avg: '$rating' },
+            destinations: { $addToSet: '$destination' },
+        } },
+    ]);
+    const { posts, likes, averageRating, destinations } = totals || { posts: 0, likes: 0, averageRating: null, destinations: [] };
+    return res.json({
+        status: 0,
+        user: {
+            username: user.username,
+            firstName: user.firstName,
+            description: user.description,
+            verified: user.verified,
+            joinedAt: user.createdAt,
+        },
+        stats: { posts, likes, averageRating, destinations: destinations.sort() },
+    });
 }));
 
 // Admin: list users (no password hashes, ever).

@@ -1,0 +1,51 @@
+.traveller-page {
+    min-height: 60vh;
+    padding-top: 150px;
+    padding-bottom: 40px;
+}
+.traveller-header {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #c6d3da;
+}
+.traveller-header > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.traveller-photo {
+    width: 96px;
+    height: 96px;
+    flex: none;
+    border-radius: 50%;
+}
+.traveller-verified {
+    margin-left: 8px;
+    font-size: 0.8em;
+    color: #31708e;
+}
+.traveller-muted {
+    color: #50626e;
+}
+.traveller-totals {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-bottom: 0;
+    font-weight: 600;
+}
+@media (max-width: 575px) {
+    /* The logo and menu button stack here, so the fixed header is taller. */
+    .traveller-page {
+        padding-top: 180px;
+    }
+    .traveller-header {
+        gap: 16px;
+    }
+    .traveller-photo {
+        width: 64px;
+        height: 64px;
+    }
+}
